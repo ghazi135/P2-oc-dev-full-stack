@@ -1,0 +1,41 @@
+.country-page {
+  display: grid;
+  gap: 2rem;
+}
+
+@media (max-width: 767px) {
+  .country-page {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .country-page__header,
+  .country-page__chart {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1199px) {
+  .country-page {
+    grid-template-columns: repeat(8, 1fr);
+  }
+
+  .country-page__header,
+  .country-page__chart {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (min-width: 1200px) {
+  .country-page {
+    grid-template-columns: repeat(12, 1fr);
+    align-items: flex-start;
+  }
+
+  .country-page__header {
+    grid-column: 1 / span 4;
+  }
+
+  .country-page__chart {
+    grid-column: 5 / span 8;
+  }
+}

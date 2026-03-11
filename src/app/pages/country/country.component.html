@@ -1,0 +1,9 @@
+<div class="country-page">
+  <section class="country-page__header">
+    <app-header [title]="pageTitle" [indicators]="headerIndicators" />
+  </section>
+  <section class="country-page__chart">
+    <app-country-medals-line-chart [years]="years" [medals]="medals" />
+  </section>
+  <button type="button" class="back-button" routerLink="/">← Back to dashboard</button>
+</div>
