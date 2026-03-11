@@ -1,6 +1,7 @@
 {
   "name": "olympic-games-starter",
   "version": "0.0.0",
+  "author": "Ghazi Bouzazi",
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
