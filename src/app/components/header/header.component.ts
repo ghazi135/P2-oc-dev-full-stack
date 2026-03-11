@@ -1,11 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, Input } from '@angular/core';
+import { HeaderIndicator } from '../../models/header.model';
 import { StatCardComponent } from '../stat-card/stat-card.component';
-
-export interface HeaderIndicator {
-  label: string;
-  value: number | string;
-}
 
 @Component({
   selector: 'app-header',

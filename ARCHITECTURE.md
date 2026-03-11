@@ -68,27 +68,27 @@ src/
 ### DataService
 
 - **Rôle** : accès unique aux données JO.
-- **Méthode** : `loadOlympicData(): Observable<Olympic[]>` (lecture de `assets/mock/olympic.json`).
+- **Méthode** : `fetchOlympicEntries(): Observable<Olympic[]>` (lecture de `assets/mock/olympic.json`).
 - `providedIn: 'root'` → une seule instance.
 
 ### StatisticsService
 
 - **Rôle** : calculs métier (totaux, agrégations).
 - **Méthodes** :
-  - `countCountries(entries: Olympic[]): number`
-  - `countEditions(entries: Olympic[]): number`
-  - `sumMedals(participations: Participation[]): number`
-  - `sumAthletes(participations: Participation[]): number`
+  - `computeCountryCount(entries: Olympic[]): number`
+  - `computeEditionCount(entries: Olympic[]): number`
+  - `computeMedalTotal(participations: Participation[]): number`
+  - `computeAthleteTotal(participations: Participation[]): number`
 
 ### ErrorNavigationService
 
 - **Rôle** : mémoriser le type d’erreur et rediriger vers `/not-found`.
-- **Méthodes** : `navigateToError(kind: ErrorType)`, `getStoredErrorKind(): ErrorType`.
+- **Méthodes** : `goToErrorPage(kind: ErrorType)`, `getActiveErrorKind(): ErrorType`.
 
 ### Config erreurs (`error-page.config.ts`)
 
 - Tableau **ERROR_CONFIGS** (type, titre, message par type d’erreur).
-- Fonction **resolveErrorConfig(kind: ErrorType): ErrorPageConfig**.
+- Fonction **getConfigForError(kind: ErrorType): ErrorPageConfig**.
 
 ---
 
@@ -96,9 +96,9 @@ src/
 
 | Page    | Données / flux | Affichage |
 |---------|----------------|-----------|
-| **Home** | `DataService.loadOlympicData()` → stats → indicateurs + tableaux pour le pie chart | Header (titre + stat-cards), `app-medals-pie-chart` |
-| **Country** | `paramMap` → id → `DataService.loadOlympicData()` → pays par id → participations → stats | Header (nom pays + stat-cards), `app-country-medals-line-chart`, bouton retour |
-| **NotFound** | `ErrorNavigationService.getStoredErrorKind()` + `route.data['errorType']` → `resolveErrorConfig()` | Titre + message + lien dashboard |
+| **Home** | `DataService.fetchOlympicEntries()` → stats → indicateurs + tableaux pour le pie chart | Header (titre + stat-cards), `app-medals-pie-chart` |
+| **Country** | `paramMap` → id → `DataService.fetchOlympicEntries()` → pays par id → participations → stats | Header (nom pays + stat-cards), `app-country-medals-line-chart`, bouton retour |
+| **NotFound** | `ErrorNavigationService.getActiveErrorKind()` + `route.data['errorType']` → `getConfigForError()` | Titre + message + lien dashboard |
 
 ---
 
@@ -125,5 +125,5 @@ src/
 ## 8. Évolution vers une API
 
 - Tous les accès données passent par **DataService**.
-- Remplacer le JSON local par une API = adapter uniquement `loadOlympicData()` (URL, options HTTP, auth si besoin).
+- Remplacer le JSON local par une API = adapter uniquement `fetchOlympicEntries()` (URL, options HTTP, auth si besoin).
 - **StatisticsService** reste inchangé (reçoit des tableaux typés).

@@ -2,18 +2,20 @@ import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import { ErrorType } from '../models/error-page.model';
 
+const NOT_FOUND_PATH = '/not-found';
+
 @Injectable({ providedIn: 'root' })
 export class ErrorNavigationService {
-  private storedErrorKind: ErrorType = 'unknown';
+  private activeErrorKind: ErrorType = 'unknown';
 
   constructor(private readonly router: Router) {}
 
-  navigateToError(kind: ErrorType): void {
-    this.storedErrorKind = kind;
-    this.router.navigate(['/not-found']);
+  goToErrorPage(kind: ErrorType): void {
+    this.activeErrorKind = kind;
+    this.router.navigate([NOT_FOUND_PATH]);
   }
 
-  getStoredErrorKind(): ErrorType {
-    return this.storedErrorKind;
+  getActiveErrorKind(): ErrorType {
+    return this.activeErrorKind;
   }
 }

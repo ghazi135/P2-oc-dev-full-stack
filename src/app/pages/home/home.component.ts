@@ -3,11 +3,12 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { Olympic } from '../../models/olympic.model';
+import { HeaderIndicator } from '../../models/header.model';
 import { DataService } from 'src/app/services/data.service';
 import { StatisticsService } from 'src/app/services/statistics.service';
-import { MedalsPieChartComponent } from 'src/app/components/medals-pie-chart/medals-pie-chart.component';
-import { HeaderComponent, HeaderIndicator } from 'src/app/components/header/header.component';
 import { ErrorNavigationService } from 'src/app/services/error-navigation.service';
+import { MedalsPieChartComponent } from 'src/app/components/medals-pie-chart/medals-pie-chart.component';
+import { HeaderComponent } from 'src/app/components/header/header.component';
 
 @Component({
   selector: 'app-home',
@@ -27,45 +28,45 @@ export class HomeComponent implements OnInit, OnDestroy {
   countriesCount = 0;
   editionsCount = 0;
 
-  private readonly subBag = new Subscription();
+  private readonly subscription = new Subscription();
 
   constructor(
     private readonly dataService: DataService,
-    private readonly stats: StatisticsService,
+    private readonly statistics: StatisticsService,
     private readonly errorNav: ErrorNavigationService,
   ) {}
 
   ngOnInit(): void {
-    const dataSub = this.dataService.loadOlympicData().subscribe({
-      next: (items: Olympic[]) => {
-        if (!items?.length) {
-          this.errorNav.navigateToError('missing-data');
-          return;
-        }
-        this.editionsCount = this.stats.countEditions(items);
-        this.countryNames = items.map((i) => i.country);
-        this.countryIds = items.map((i) => i.id);
-        this.countriesCount = this.stats.countCountries(items);
-        this.medalsPerCountry = items.map((i) =>
-          this.stats.sumMedals(i.participations),
-        );
-        this.refreshHeaderIndicators();
-      },
-      error: (_err: HttpErrorResponse) => {
-        this.errorNav.navigateToError('missing-data');
-      },
+    const sub = this.dataService.fetchOlympicEntries().subscribe({
+      next: (entries: Olympic[]) => this.onDataReceived(entries),
+      error: () => this.errorNav.goToErrorPage('missing-data'),
     });
-    this.subBag.add(dataSub);
+    this.subscription.add(sub);
   }
 
-  private refreshHeaderIndicators(): void {
+  ngOnDestroy(): void {
+    this.subscription.unsubscribe();
+  }
+
+  private onDataReceived(entries: Olympic[]): void {
+    if (!entries?.length) {
+      this.errorNav.goToErrorPage('missing-data');
+      return;
+    }
+    this.editionsCount = this.statistics.computeEditionCount(entries);
+    this.countriesCount = this.statistics.computeCountryCount(entries);
+    this.countryNames = entries.map((e) => e.country);
+    this.countryIds = entries.map((e) => e.id);
+    this.medalsPerCountry = entries.map((e) =>
+      this.statistics.computeMedalTotal(e.participations),
+    );
+    this.syncHeaderIndicators();
+  }
+
+  private syncHeaderIndicators(): void {
     this.headerIndicators = [
       { label: 'Number of countries', value: this.countriesCount },
       { label: 'Number of JOs', value: this.editionsCount },
     ];
-  }
-
-  ngOnDestroy(): void {
-    this.subBag.unsubscribe();
   }
 }

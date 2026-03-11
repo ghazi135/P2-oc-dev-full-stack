@@ -1,6 +1,23 @@
-import { Component, Input, OnChanges, OnDestroy, SimpleChanges } from '@angular/core';
+import {
+  Component,
+  Input,
+  OnChanges,
+  OnDestroy,
+  SimpleChanges,
+} from '@angular/core';
 import { Router } from '@angular/router';
 import Chart from 'chart.js/auto';
+
+const PIE_CANVAS_ID = 'DashboardPieChart';
+
+const PIE_COLORS = [
+  '#0b868f',
+  '#adc3de',
+  '#7a3c53',
+  '#8f6263',
+  'orange',
+  '#94819d',
+];
 
 @Component({
   selector: 'app-medals-pie-chart',
@@ -14,27 +31,39 @@ export class MedalsPieChartComponent implements OnChanges, OnDestroy {
   @Input() medals: number[] = [];
   @Input() countryIds: number[] = [];
 
-  chartInstance!: Chart<'pie', number[], string>;
+  private chart: Chart<'pie', number[], string> | null = null;
 
   constructor(private readonly router: Router) {}
 
   ngOnChanges(_changes: SimpleChanges): void {
-    if (this.countries.length && this.medals.length) {
-      this.renderChart();
+    if (this.hasEnoughData()) {
+      this.drawChart();
     }
   }
 
   ngOnDestroy(): void {
-    if (this.chartInstance) {
-      this.chartInstance.destroy();
+    this.destroyChart();
+  }
+
+  private hasEnoughData(): boolean {
+    return this.countries.length > 0 && this.medals.length > 0;
+  }
+
+  private destroyChart(): void {
+    if (this.chart) {
+      this.chart.destroy();
+      this.chart = null;
     }
   }
 
-  private renderChart(): void {
-    if (this.chartInstance) {
-      this.chartInstance.destroy();
-    }
-    const chart = new Chart('DashboardPieChart', {
+  private drawChart(): void {
+    this.destroyChart();
+    const config = this.buildChartConfig();
+    this.chart = new Chart(PIE_CANVAS_ID, config as any);
+  }
+
+  private buildChartConfig(): object {
+    return {
       type: 'pie',
       data: {
         labels: this.countries,
@@ -42,14 +71,7 @@ export class MedalsPieChartComponent implements OnChanges, OnDestroy {
           {
             label: 'Medals',
             data: this.medals,
-            backgroundColor: [
-              '#0b868f',
-              '#adc3de',
-              '#7a3c53',
-              '#8f6263',
-              'orange',
-              '#94819d',
-            ],
+            backgroundColor: PIE_COLORS,
             hoverOffset: 4,
           },
         ],
@@ -64,25 +86,24 @@ export class MedalsPieChartComponent implements OnChanges, OnDestroy {
             labels: { boxWidth: 12, padding: 8 },
           },
         },
-        onClick: (e) => {
-          if (e.native) {
-            const hit = chart.getElementsAtEventForMode(
-              e.native,
-              'point',
-              { intersect: true },
-              true,
-            );
-            if (hit.length) {
-              const idx = hit[0].index;
-              const id = this.countryIds[idx];
-              if (id != null) {
-                this.router.navigate(['country', id]);
-              }
-            }
-          }
-        },
+        onClick: (evt: { native: unknown }) => this.onChartClick(evt),
       },
-    });
-    this.chartInstance = chart;
+    };
+  }
+
+  private onChartClick(evt: { native: unknown }): void {
+    if (!evt.native || !this.chart) return;
+    const elements = this.chart.getElementsAtEventForMode(
+      evt.native as MouseEvent,
+      'point',
+      { intersect: true },
+      true,
+    );
+    if (elements.length === 0) return;
+    const index = elements[0].index;
+    const id = this.countryIds[index];
+    if (id != null) {
+      this.router.navigate(['country', id]);
+    }
   }
 }

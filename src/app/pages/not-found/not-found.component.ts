@@ -1,9 +1,9 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { ErrorNavigationService } from 'src/app/services/error-navigation.service';
+import { getConfigForError } from 'src/app/config/error-page.config';
 import { ErrorPageConfig, ErrorType } from 'src/app/models/error-page.model';
-import { resolveErrorConfig } from 'src/app/config/error-page.config';
+import { ErrorNavigationService } from 'src/app/services/error-navigation.service';
 
 @Component({
   selector: 'app-not-found',
@@ -22,10 +22,11 @@ export class NotFoundComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    const fromService: ErrorType = this.errorNav.getStoredErrorKind();
-    const fromRoute = this.route.snapshot.data?.['errorType'] as ErrorType | undefined;
-    const kind: ErrorType = fromService === 'unknown' ? (fromRoute ?? 'unknown') : fromService;
-    const cfg: ErrorPageConfig = resolveErrorConfig(kind);
+    const serviceKind: ErrorType = this.errorNav.getActiveErrorKind();
+    const routeKind = this.route.snapshot.data?.['errorType'] as ErrorType | undefined;
+    const effectiveKind: ErrorType =
+      serviceKind !== 'unknown' ? serviceKind : (routeKind ?? 'unknown');
+    const cfg: ErrorPageConfig = getConfigForError(effectiveKind);
     this.errorTitle = cfg.title;
     this.errorMessage = cfg.message;
   }

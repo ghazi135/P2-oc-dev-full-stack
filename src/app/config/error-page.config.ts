@@ -1,6 +1,6 @@
 import { ErrorPageConfig, ErrorType } from '../models/error-page.model';
 
-export const ERROR_CONFIGS: ErrorPageConfig[] = [
+const CONFIGS: ErrorPageConfig[] = [
   {
     type: 'invalid-id',
     title: 'Oups… identifiant invalide',
@@ -27,12 +27,15 @@ export const ERROR_CONFIGS: ErrorPageConfig[] = [
   },
 ];
 
-const FALLBACK_ERROR_TYPE: ErrorType = 'unknown';
+const DEFAULT_KIND: ErrorType = 'unknown';
 
-const FALLBACK_CONFIG: ErrorPageConfig =
-  ERROR_CONFIGS.find((c) => c.type === FALLBACK_ERROR_TYPE)!;
-
-export function resolveErrorConfig(kind: ErrorType): ErrorPageConfig {
-  const found = ERROR_CONFIGS.find((c) => c.type === kind);
-  return found ?? FALLBACK_CONFIG;
+function getDefaultConfig(): ErrorPageConfig {
+  return CONFIGS.find((c) => c.type === DEFAULT_KIND) ?? CONFIGS[CONFIGS.length - 1];
 }
+
+export function getConfigForError(kind: ErrorType): ErrorPageConfig {
+  const config = CONFIGS.find((c) => c.type === kind);
+  return config ?? getDefaultConfig();
+}
+
+export const ERROR_CONFIGS = CONFIGS;

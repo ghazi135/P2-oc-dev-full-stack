@@ -1,5 +1,15 @@
-import { Component, Input, OnChanges, OnDestroy, SimpleChanges } from '@angular/core';
+import {
+  Component,
+  Input,
+  OnChanges,
+  OnDestroy,
+  SimpleChanges,
+} from '@angular/core';
 import Chart from 'chart.js/auto';
+
+const LINE_CANVAS_ID = 'countryChart';
+
+const CHART_COLOR = '#0b868f';
 
 @Component({
   selector: 'app-country-medals-line-chart',
@@ -12,25 +22,37 @@ export class CountryMedalsLineChartComponent implements OnChanges, OnDestroy {
   @Input() years: number[] = [];
   @Input() medals: number[] = [];
 
-  chartInstance!: Chart<'line', number[], number | string>;
+  private chart: Chart<'line', number[], number | string> | null = null;
 
   ngOnChanges(_changes: SimpleChanges): void {
-    if (this.years.length && this.medals.length) {
-      this.renderChart();
+    if (this.hasEnoughData()) {
+      this.drawChart();
     }
   }
 
   ngOnDestroy(): void {
-    if (this.chartInstance) {
-      this.chartInstance.destroy();
+    this.destroyChart();
+  }
+
+  private hasEnoughData(): boolean {
+    return this.years.length > 0 && this.medals.length > 0;
+  }
+
+  private destroyChart(): void {
+    if (this.chart) {
+      this.chart.destroy();
+      this.chart = null;
     }
   }
 
-  private renderChart(): void {
-    if (this.chartInstance) {
-      this.chartInstance.destroy();
-    }
-    const chart = new Chart('countryChart', {
+  private drawChart(): void {
+    this.destroyChart();
+    const config = this.buildChartConfig();
+    this.chart = new Chart(LINE_CANVAS_ID, config as any);
+  }
+
+  private buildChartConfig(): object {
+    return {
       type: 'line',
       data: {
         labels: this.years,
@@ -38,8 +60,8 @@ export class CountryMedalsLineChartComponent implements OnChanges, OnDestroy {
           {
             label: 'Medals',
             data: this.medals,
-            backgroundColor: '#0b868f',
-            borderColor: '#0b868f',
+            backgroundColor: CHART_COLOR,
+            borderColor: CHART_COLOR,
             tension: 0,
           },
         ],
@@ -48,15 +70,18 @@ export class CountryMedalsLineChartComponent implements OnChanges, OnDestroy {
         responsive: true,
         maintainAspectRatio: false,
         plugins: { legend: { display: false } },
-        scales: {
-          x: { title: { display: true, text: 'Year' } },
-          y: {
-            title: { display: true, text: 'Medals' },
-            beginAtZero: true,
-          },
-        },
+        scales: this.buildScales(),
       },
-    });
-    this.chartInstance = chart;
+    };
+  }
+
+  private buildScales(): object {
+    return {
+      x: { title: { display: true, text: 'Year' } },
+      y: {
+        title: { display: true, text: 'Medals' },
+        beginAtZero: true,
+      },
+    };
   }
 }

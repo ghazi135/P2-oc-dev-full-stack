@@ -4,20 +4,21 @@ import { Participation } from '../models/participation.model';
 
 @Injectable({ providedIn: 'root' })
 export class StatisticsService {
-  countCountries(entries: Olympic[]): number {
+  computeCountryCount(entries: Olympic[]): number {
     return entries.length;
   }
 
-  countEditions(entries: Olympic[]): number {
-    const allParts = entries.flatMap((e) => e.participations);
-    return new Set(allParts.map((p: Participation) => p.year)).size;
+  computeEditionCount(entries: Olympic[]): number {
+    const participations = entries.flatMap((entry) => entry.participations);
+    const years = participations.map((p: Participation) => p.year);
+    return new Set(years).size;
   }
 
-  sumMedals(participations: Participation[]): number {
-    return participations.reduce((sum, p) => sum + p.medalsCount, 0);
+  computeMedalTotal(participations: Participation[]): number {
+    return participations.reduce((total, p) => total + p.medalsCount, 0);
   }
 
-  sumAthletes(participations: Participation[]): number {
-    return participations.reduce((sum, p) => sum + p.athleteCount, 0);
+  computeAthleteTotal(participations: Participation[]): number {
+    return participations.reduce((total, p) => total + p.athleteCount, 0);
   }
 }
